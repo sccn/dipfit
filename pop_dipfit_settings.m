@@ -180,6 +180,7 @@ if nargin < 2
             valmodel = 3;
         end
         nocoreg = false;
+        initcom = 'pop_dipfit_settings(''setmodel'');'; % show the saved settings as they are
     else
         if isfield(EEG(1).chaninfo, 'filename')
             if ~isempty(findstr(lower(EEG(1).chaninfo.filename), 'standard-10-5-cap385')), valmodel = 1; end
@@ -191,6 +192,7 @@ if nargin < 2
         OUTEEG.dipfit.coordformat = template_models(valmodel).coordformat;
         OUTEEG.dipfit.coord_transform = [];
         nocoreg = ~template_models(valmodel).coregval;
+        initcom = 'pop_dipfit_settings(''changemodel'');'; % look up the alignment matrix as when selecting the model in the list
     end
    
     % coordinate format
@@ -280,7 +282,7 @@ if nargin < 2
     userdata.chanfile         = originalChanfile;
     optiongui = { 'geometry', geomhorz, 'uilist', elements, 'helpcom', 'pophelp(''pop_dipfit_settings'')', ...
                   'title', 'Dipole fit settings - pop_dipfit_settings()', ...
-                  'userdata', userdata, 'geomvert', geomvert 'eval' 'pop_dipfit_settings(''setmodel'');' };
+                  'userdata', userdata, 'geomvert', geomvert 'eval' initcom };
 	[result, ~, ~, restag] = inputgui( optiongui{:});
     if isempty(result), return; end
     
