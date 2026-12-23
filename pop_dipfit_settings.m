@@ -18,9 +18,9 @@
 %                most MRI file formats for plotting purposes (.mnc files, etc...). 
 %                To plot dipoles in a subject MRI, first normalize the MRI 
 %                to the MNI brain using SPM2.
-%   'coordformat' - ['MNI'|'Spherical'] Coordinates returned by the selected
-%                head model. May be MNI coordinates or spherical coordinates.
-%                (For spherical coordinates, the head radius is assumed to be 85 mm.
+%   'coordformat' - ['MNI'|'Spherical'|'CTF'] Coordinates returned by the selected
+%                head model. 'CTF' is for MEG data only.
+%                For spherical coordinates, the head radius is assumed to be 85 mm.
 %   'chanfile' - [string] template channel locations file. (This function will
 %                check whether your channel locations file is compatible with 
 %                your selected head model).
@@ -116,8 +116,7 @@ if nargin < 2
             set(findobj(gcf, 'tag', 'hdmfile'  ), 'string', hdmString, 'enable', hdmEnable);
             set(findobj(gcf, 'tag', 'mri'    ), 'string', mriString, 'enable', mriEnable);
             set(findobj(gcf, 'tag', 'chans'  ), 'string', chanString, 'enable', chanEnable);
-            set(findobj(gcf, 'tag', 'coord'), 'value' , fastif(strcmpi(current.coordformat,'MNI'),2, ...
-                fastif(strcmpi(current.coordformat,'Spherical'),1,3)));
+            set(findobj(gcf, 'tag', 'coord'), 'value', find(strcmpi(coordformat, userdat.coordformatshort)));
             set(findobj(gcf, 'tag', 'modelBrowse'  ), 'enable', hdmEnable);
             set(findobj(gcf, 'tag', 'mriBrowse'    ), 'enable', mriEnable);
             set(findobj(gcf, 'tag', 'chansBrowse'  ), 'enable', chanEnable);
@@ -194,12 +193,13 @@ if nargin < 2
     end
    
     % coordinate format
-    if isequal(OUTEEG.dipfit.coordformat, 'spherical')
-        valcoord = 1;
-    elseif isequal(OUTEEG.dipfit.coordformat, 'MNI')
-        valcoord = 2;
-    else
-        valcoord = 3;
+    coordformatlist  = { 'spherical (head radius 85 mm)' 'MNI' 'CTF (MEG only)' };
+    coordformatshort = { 'Spherical' 'MNI' 'CTF' };
+    valcoord = find(strcmpi(OUTEEG.dipfit.coordformat, coordformatshort));
+    if isempty(valcoord) % Preserve unlisted formats without relabeling them as CTF
+        coordformatlist{4}  = [ OUTEEG.dipfit.coordformat ' (current value)' ];
+        coordformatshort{4} = OUTEEG.dipfit.coordformat;
+        valcoord = 4;
     end
     geomvert = [1 1 1 1 1 1 1 1];
     geomhorz = {
@@ -240,8 +240,6 @@ if nargin < 2
     changemodel = 'pop_dipfit_settings(''changemodel'');';
     
     templatenames = { template_models.name };
-    coordformatlist  = { 'spherical (head radius 85 mm)' 'MNI' 'Neuromag (MEG only)' 'Custom'};
-    coordformatshort = { 'Spherical' 'MNI' 'Custom'};
     elements  = { ...
         { 'style' 'text'        'string'  'Select a head model' 'fontweight' 'bold' } ...
         { 'style' 'popupmenu'     'string'  strvcat(templatenames{:}) ... 
@@ -274,6 +272,7 @@ if nargin < 2
     % plot GUI and protect parameters
     % -------------------------------
     userdata.template_models  = template_models;
+    userdata.coordformatshort = coordformatshort;
     userdata.current_model    = OUTEEG.dipfit;
     userdata.chanlocs         = EEG(1).chanlocs;
     userdata.chaninfo         = EEG(1).chaninfo;
@@ -300,15 +299,7 @@ if nargin < 2
     if ~strcmpi( restag.chans, 'Matlab structure')
         options = { options{:} 'chanfile' restag.chans };
     end
-    if restag.coord < 3
-        options = { options{:} 'coordformat' coordformatshort{restag.coord} };
-    else
-        if isfield(EEG.dipfit, 'coordformat') && ~isempty(EEG.dipfit.coordformat)
-            options = { options{:} 'coordformat' EEG.dipfit.coordformat };
-        else
-            options = { options{:} 'coordformat' 'other' };
-        end
-    end
+    options = { options{:} 'coordformat' coordformatshort{restag.coord} };
     if ~restag.coregcheckbox
         options = { options{:} 'coord_transform' str2num(restag.coregtext) }; 
     end
@@ -578,7 +569,7 @@ function bool = test_wrong_parameters(result)
     meg    = result.coord; 
     
     bool = 0;
-    if meg == 3, return; end
+    if meg >= 3, return; end
     if coreg2 == 0 && isempty(coreg1)
          bool = 1; warndlg2(strvcat('INCORRECT SETTINGS - SELECT THIS MENU AGAIN', ...
                                     'You must co-register your channel locations', ...
