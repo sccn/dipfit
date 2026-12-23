@@ -10,6 +10,12 @@ For documentation see [https://eeglab.org/tutorials/09_source/DIPFIT.html](https
 
 Version history
 =====
+v5.7
+- Fix swapped O9 and O10 positions in standard_1005.elc, which now lists its 348 positions
+- The coordinate format selected in the DIPFIT settings window is saved, CTF included
+- Fix the title and the help button of the leadfield window (pop_leadfield)
+- Template folders are added to the path when EEGLAB starts without its window
+
 v5.6
 - Fix rank for Loreta
 
