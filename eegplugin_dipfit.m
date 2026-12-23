@@ -40,7 +40,7 @@
 
 function vers = eegplugin_dipfit(fig, trystrs, catchstrs)
     
-    vers = 'dipfit5.6';
+    vers = 'dipfit5.7';
     if nargin < 3
         error('eegplugin_dipfit requires 3 arguments');
     end
