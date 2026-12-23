@@ -45,7 +45,7 @@ function vers = eegplugin_dipfit(fig, trystrs, catchstrs)
         error('eegplugin_dipfit requires 3 arguments');
     end
     
-    if ~exist('standard_mri.mat', 'file')
+    if ~exist('standard_vol.mat', 'file')
         dipfitp = fileparts(which('dipfitdefs.m'));
         addpath(fullfile(dipfitp, 'standard_BEM'));
         addpath(fullfile(dipfitp, 'standard_BEM', 'elec'));
