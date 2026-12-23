@@ -10,6 +10,9 @@ For documentation see [https://eeglab.org/tutorials/09_source/DIPFIT.html](https
 
 Version history
 =====
+v5.7
+- Fix eeg_compatlas brain area lookup. Area labels (areadk) computed since May 2022 may be wrong and may change. Compute them again with EEG = eeg_compatlas(EEG);
+
 v5.6
 - Fix rank for Loreta
 
