@@ -371,7 +371,7 @@ for iFile = 1:length(dipfitFiles)
         tmpName = regexprep(tmpFile, '^.*[\\/]', '');
         for iModel = 1:2
             if strcmpi(tmpName, regexprep(template_models(iModel).(dipfitFiles{iFile}), '^.*[\\/]', '')) ...
-                    && (isequal(tmpName, tmpFile) || ~exist(tmpFile, 'file'))
+                    && (isequal(tmpName, tmpFile) || ~exist(tmpFile(1:end-length(tmpName)), 'dir'))
                 OUTEEG.dipfit.(dipfitFiles{iFile}) = template_models(iModel).(dipfitFiles{iFile});
             end
         end
