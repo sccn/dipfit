@@ -361,6 +361,22 @@ elseif strcmpi(g.model, 'standardBEM')
     OUTEEG.dipfit.coordformat = template_models(2).coordformat;
     [~, OUTEEG.dipfit.coord_transform] = lookupchantemplate(originalChanfile, template_models(2).coord_transform);
 end
+% a template file given by name only, or with a folder that does not exist here
+% (script or history of another computer): use the file of this DIPFIT, since
+% Fieldtrip has files of the same name on the path
+dipfitFiles = { 'hdmfile' 'mrifile' 'chanfile' };
+for iFile = 1:length(dipfitFiles)
+    if isfield(OUTEEG.dipfit, dipfitFiles{iFile}) && ischar(OUTEEG.dipfit.(dipfitFiles{iFile}))
+        tmpFile = OUTEEG.dipfit.(dipfitFiles{iFile});
+        tmpName = regexprep(tmpFile, '^.*[\\/]', '');
+        for iModel = 1:2
+            if strcmpi(tmpName, regexprep(template_models(iModel).(dipfitFiles{iFile}), '^.*[\\/]', '')) ...
+                    && (isequal(tmpName, tmpFile) || ~exist(tmpFile(1:end-length(tmpName)), 'dir'))
+                OUTEEG.dipfit.(dipfitFiles{iFile}) = template_models(iModel).(dipfitFiles{iFile});
+            end
+        end
+    end
+end
 if ~isempty(g.chanomit)
     OUTEEG.dipfit.chansel = setdiff(1:EEG.nbchan, g.chanomit);
 else
