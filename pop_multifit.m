@@ -22,7 +22,8 @@
 % Outputs:
 %  EEG      - output dataset with updated "EEG.dipfit" field
 %
-% Note: residual variance is set to NaN if DIPFIT does not converge
+% Note: residual variance is set to NaN if the fit of a component fails
+%       (the error is printed)
 %  
 % Author: Arnaud Delorme, SCCN/INC/UCSD, La Jolla, Oct. 2003
 
@@ -196,7 +197,9 @@ function [EEG, com] = pop_multifit(EEG, comps, varargin)
                 else
                     EEG = dipfit_nonlinear(EEG, 'component', i, 'symmetry', []);
                 end
-            catch, EEG.dipfit.model(i).rv = NaN; disp('Maximum number of iterations reached. Fitting failed');
+            catch err
+                EEG.dipfit.model(i).rv = NaN;
+                fprintf(2, 'Component %d: dipole fitting failed: %s\n', i, err.message);
             end
             warning backtrace on;
             plotcomps = [ plotcomps i ];

@@ -109,6 +109,11 @@ catch,
 end;
 cd(currentPath);
 
+% FieldTrip catches fit errors and returns the starting dipole without rv.
+if ~isfield(source.dip, 'rv')
+    error('FieldTrip could not fit the dipole: %s', lasterr);
+end
+
 % reformat the output dipole sources into EEGLABs data structure
 EEG.dipfit.model(cfg.component).posxyz  = source.dip.pos;
 EEG.dipfit.model(cfg.component).momxyz  = reshape(source.dip.mom, 3, length(source.dip.mom)/3)';
