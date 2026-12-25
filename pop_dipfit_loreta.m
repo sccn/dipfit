@@ -57,7 +57,7 @@ if ~isfield(EEG, 'dipfit')
 end
 
 if ~isfield(EEG.dipfit, 'sourcemodel') || isempty(EEG.dipfit.sourcemodel)
-    error('You need to compute a Liedfield matrix first');
+    error('You need to compute a Leadfield matrix first');
 end
 if ~isfield(EEG.dipfit, 'coordformat') || ~strcmpi(EEG.dipfit.coordformat, 'MNI')
     error('For this function, you must use the template BEM model MNI in dipole fit settings');

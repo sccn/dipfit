@@ -279,7 +279,7 @@ EEG.dipfit.coord_transform = EEG.dipfit.coord_transform;
 dataPre = eeglab2fieldtrip(EEG, 'preprocessing', 'dipfit'); % does the transformation
 ftPath = fileparts(which('ft_defaults'));
 
-% Prepare the liedfield matrix
+% Prepare the leadfield matrix
 [~,~,ext] = fileparts(g.sourcemodel);
 if strcmpi(ext, '.nii')
     atlas = ft_read_atlas(g.sourcemodel);
